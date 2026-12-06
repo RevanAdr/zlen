@@ -11,16 +11,11 @@ type WebResponse[T any] struct {
 	Data   T      `json:"data"`
 }
 
-func WriteToJSON(w http.ResponseWriter, status int, str string, args any) {
+func WriteToJSON(w http.ResponseWriter, status int, args any) {
 	encoder := json.NewEncoder(w)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	response := WebResponse[any]{
-		Code:   status,
-		Status: str,
-		Data:   args,
-	}
-	encoder.Encode(response)
+	encoder.Encode(args)
 }
 
 func ReadBody(r *http.Request, dst any) error {

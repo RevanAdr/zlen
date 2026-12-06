@@ -23,41 +23,41 @@ func NewHandler(service *Service, token []byte, validator *validator.Validate) *
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	responses, err := h.service.List(r.Context())
 	if err != nil {
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal server error", map[string]string{"error": string(err.Error())})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": string(err.Error())})
 		return
 	}
-	httpx.WriteToJSON(w, http.StatusOK, "OK", responses)
+	httpx.WriteToJSON(w, http.StatusOK, responses)
 }
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	id, cerr := strconv.Atoi(r.PathValue("id"))
 	if cerr != nil {
-		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": string(cerr.Error())})
+		httpx.WriteToJSON(w, http.StatusBadRequest, map[string]string{"error": string(cerr.Error())})
 		return
 	}
 	response, err := h.service.Get(r.Context(), id)
 	switch {
 	case errors.Is(ErrNotFound, err):
-		httpx.WriteToJSON(w, http.StatusNotFound, "Not Found", map[string]string{"error": string(err.Error())})
+		httpx.WriteToJSON(w, http.StatusNotFound, map[string]string{"error": string(err.Error())})
 		return
 	case err != nil:
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": "Internal Server Error"})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": "Internal Server Error"})
 		return
 	default:
-		httpx.WriteToJSON(w, http.StatusOK, "OK", response)
+		httpx.WriteToJSON(w, http.StatusOK, response)
 	}
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	request := UserRequest{}
 	if rerr := httpx.ReadBody(r, &request); rerr != nil {
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": string(rerr.Error())})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": string(rerr.Error())})
 		return
 	}
 
 	hashed, hErr := HashPassword(request.Password)
 	if hErr != nil {
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": string(hErr.Error())})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": string(hErr.Error())})
 		return
 	}
 
@@ -68,37 +68,37 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	response, err := h.service.Create(r.Context(), data)
 	if err != nil {
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": string(err.Error())})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": string(err.Error())})
 		return
 	}
 
-	httpx.WriteToJSON(w, http.StatusCreated, "Created", response)
+	httpx.WriteToJSON(w, http.StatusCreated, response)
 }
 
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": err.Error()})
+		httpx.WriteToJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
 
 	rErr := h.service.Delete(r.Context(), id)
 	switch {
 	case errors.Is(rErr, ErrNotFound):
-		httpx.WriteToJSON(w, http.StatusNotFound, "Not Found", map[string]string{"error": "user not found"})
+		httpx.WriteToJSON(w, http.StatusNotFound, map[string]string{"error": "user not found"})
 		return
 	case rErr != nil:
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": rErr.Error()})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": rErr.Error()})
 		return
 	default:
-		httpx.WriteToJSON(w, http.StatusOK, "OK", map[string]string{"messages": "Succed delete user"})
+		httpx.WriteToJSON(w, http.StatusOK, map[string]string{"messages": "Succed delete user"})
 	}
 }
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	request := LoginRequest{}
 	if rErr := httpx.ReadBody(r, &request); rErr != nil {
-		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": string(rErr.Error())})
+		httpx.WriteToJSON(w, http.StatusBadRequest, map[string]string{"error": string(rErr.Error())})
 		return
 	}
 
@@ -111,16 +111,16 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case errors.Is(ErrNotFound, err):
-		httpx.WriteToJSON(w, http.StatusNotFound, "Not Found", map[string]string{"error": string(err.Error())})
+		httpx.WriteToJSON(w, http.StatusNotFound, map[string]string{"error": string(err.Error())})
 		return
 	case err != nil:
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": string(err.Error())})
+		httpx.WriteToJSON(w, http.StatusInternalServerError, map[string]string{"error": string(err.Error())})
 		return
 	}
 
 	pwErr := MatchPassword(data.Password, response.Password)
 	if pwErr != nil {
-		httpx.WriteToJSON(w, http.StatusUnauthorized, "Unauthorized", map[string]string{"error": string(pwErr.Error())})
+		httpx.WriteToJSON(w, http.StatusUnauthorized, map[string]string{"error": string(pwErr.Error())})
 		return
 	}
 
@@ -129,7 +129,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	if tokenErr != nil {
 		slog.Error("make token", "err", tokenErr)
-		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", nil)
+		httpx.WriteToJSON(w, http.StatusInternalServerError, nil)
 		return
 	}
 
@@ -147,5 +147,5 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   15 * 60,
 	})
-	httpx.WriteToJSON(w, http.StatusOK, "OK", appear)
+	httpx.WriteToJSON(w, http.StatusOK, appear)
 }

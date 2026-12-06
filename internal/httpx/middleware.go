@@ -62,7 +62,7 @@ func Authentication(key []byte) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			cookie, err := r.Cookie("access_token")
 			if err != nil {
-				WriteToJSON(w, http.StatusUnauthorized, "Unauthorized", nil)
+				WriteToJSON(w, http.StatusUnauthorized, nil)
 				return
 			}
 
@@ -73,7 +73,7 @@ func Authentication(key []byte) func(http.Handler) http.Handler {
 			)
 
 			if tErr != nil {
-				WriteToJSON(w, http.StatusUnauthorized, "Invalid Token", nil)
+				WriteToJSON(w, http.StatusUnauthorized, nil)
 				return
 			}
 
