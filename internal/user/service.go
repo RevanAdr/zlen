@@ -1,16 +1,16 @@
-package auth
+package user
 
 import "context"
 
-type UserService struct {
-	repo *UserRepository
+type Service struct {
+	repo *Repository
 }
 
-func NewUserService(repo *UserRepository) *UserService {
-	return &UserService{repo: repo}
+func NewService(repo *Repository) *Service {
+	return &Service{repo: repo}
 }
 
-func (s *UserService) List(ctx context.Context) ([]UserResponse, error) {
+func (s *Service) List(ctx context.Context) ([]UserResponse, error) {
 	responses, err := s.repo.List(ctx)
 	if err != nil {
 		return []UserResponse{}, err
@@ -18,7 +18,7 @@ func (s *UserService) List(ctx context.Context) ([]UserResponse, error) {
 	return ToResponses(responses), nil
 }
 
-func (s *UserService) Get(ctx context.Context, id int) (UserResponse, error) {
+func (s *Service) Get(ctx context.Context, id int) (UserResponse, error) {
 	response, err := s.repo.Get(ctx, id)
 	if err != nil {
 		return UserResponse{}, err
@@ -26,7 +26,7 @@ func (s *UserService) Get(ctx context.Context, id int) (UserResponse, error) {
 	return ToResponse(response), nil
 }
 
-func (s *UserService) Create(ctx context.Context, user UserRequest) (UserCreateResponse, error) {
+func (s *Service) Create(ctx context.Context, user UserRequest) (UserCreateResponse, error) {
 	response, err := s.repo.Create(ctx, user)
 	if err != nil {
 		return UserCreateResponse{}, err
@@ -34,7 +34,7 @@ func (s *UserService) Create(ctx context.Context, user UserRequest) (UserCreateR
 	return ToCreateRepsonse(response), nil
 }
 
-func (s *UserService) Delete(ctx context.Context, id int) error {
+func (s *Service) Delete(ctx context.Context, id int) error {
 	_, err := s.repo.Get(ctx, id)
 	if err != nil {
 		return err
@@ -46,7 +46,7 @@ func (s *UserService) Delete(ctx context.Context, id int) error {
 	return nil
 }
 
-func (s *UserService) FindByEmail(ctx context.Context, email string) (LoginResponse, error) {
+func (s *Service) FindByEmail(ctx context.Context, email string) (LoginResponse, error) {
 	response, err := s.repo.FindByEmail(ctx, email)
 	if err != nil {
 		return LoginResponse{}, err

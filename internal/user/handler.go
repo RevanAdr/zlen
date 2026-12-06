@@ -1,4 +1,4 @@
-package auth
+package user
 
 import (
 	"errors"
@@ -7,18 +7,20 @@ import (
 	"strconv"
 
 	"github.com/RevanAdr/zlen/internal/httpx"
+	"github.com/go-playground/validator/v10"
 )
 
-type UserHandler struct {
-	service *UserService
-	jwt     []byte
+type Handler struct {
+	service   *Service
+	jwt       []byte
+	validator *validator.Validate
 }
 
-func NewUserHandler(service *UserService, token []byte) *UserHandler {
-	return &UserHandler{service: service, jwt: token}
+func NewHandler(service *Service, token []byte, validator *validator.Validate) *Handler {
+	return &Handler{service: service, jwt: token, validator: validator}
 }
 
-func (h *UserHandler) List(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	responses, err := h.service.List(r.Context())
 	if err != nil {
 		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal server error", map[string]string{"error": string(err.Error())})
@@ -27,7 +29,7 @@ func (h *UserHandler) List(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteToJSON(w, http.StatusOK, "OK", responses)
 }
 
-func (h *UserHandler) Get(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	id, cerr := strconv.Atoi(r.PathValue("id"))
 	if cerr != nil {
 		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": string(cerr.Error())})
@@ -46,7 +48,7 @@ func (h *UserHandler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	request := UserRequest{}
 	if rerr := httpx.ReadBody(r, &request); rerr != nil {
 		httpx.WriteToJSON(w, http.StatusInternalServerError, "Internal Server Error", map[string]string{"error": string(rerr.Error())})
@@ -73,7 +75,7 @@ func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteToJSON(w, http.StatusCreated, "Created", response)
 }
 
-func (h *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": err.Error()})
@@ -93,7 +95,7 @@ func (h *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	request := LoginRequest{}
 	if rErr := httpx.ReadBody(r, &request); rErr != nil {
 		httpx.WriteToJSON(w, http.StatusBadRequest, "Bad Request", map[string]string{"error": string(rErr.Error())})

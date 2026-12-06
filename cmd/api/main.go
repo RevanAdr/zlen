@@ -7,37 +7,14 @@ import (
 	"os"
 	"time"
 
-	"github.com/RevanAdr/zlen/internal/auth"
-	"github.com/RevanAdr/zlen/internal/config"
+	"github.com/RevanAdr/zlen/internal/app"
 	"github.com/RevanAdr/zlen/internal/httpx"
-	"github.com/joho/godotenv"
 )
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
-
-	if env := godotenv.Load(".env"); env != nil {
-		panic(env)
-	}
-
-	key := os.Getenv("JWT_KEY")
-	if len(key) < 32 {
-		log.Fatal("Jwt key too short or missing!")
-	}
-
-	jwt := []byte(key)
-
-	db := config.NewConfig()
-	repo := auth.NewUserRepository(db)
-	service := auth.NewUserService(repo)
-	handler := auth.NewUserHandler(service, jwt)
-	route := auth.NewUseRoute(handler, jwt)
-
-	defer db.Close()
-
-	router := route.NewRouter()
-
+	router := app.Router()
 	server := &http.Server{
 		Addr:              ":8000",
 		Handler:           httpx.Logging(router),

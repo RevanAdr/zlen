@@ -1,4 +1,4 @@
-package auth
+package user
 
 import (
 	"context"
@@ -8,15 +8,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type UserRepository struct {
+type Repository struct {
 	Db *pgxpool.Pool
 }
 
-func NewUserRepository(db *pgxpool.Pool) *UserRepository {
-	return &UserRepository{Db: db}
+func NewRepository(db *pgxpool.Pool) *Repository {
+	return &Repository{Db: db}
 }
 
-func (r *UserRepository) List(ctx context.Context) ([]User, error) {
+func (r *Repository) List(ctx context.Context) ([]User, error) {
 	results, err := r.Db.Query(ctx, "SELECT id, name, role FROM users;")
 	if err != nil {
 		return nil, err
@@ -37,7 +37,7 @@ func (r *UserRepository) List(ctx context.Context) ([]User, error) {
 
 }
 
-func (r *UserRepository) Get(ctx context.Context, id int) (User, error) {
+func (r *Repository) Get(ctx context.Context, id int) (User, error) {
 	var result User
 	err := r.Db.QueryRow(ctx, "SELECT id, name, role FROM users WHERE id = $1", id).Scan(&result.Id, &result.Name, &result.Role)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -46,7 +46,7 @@ func (r *UserRepository) Get(ctx context.Context, id int) (User, error) {
 	return result, err
 }
 
-func (r *UserRepository) Create(ctx context.Context, user UserRequest) (UserCreate, error) {
+func (r *Repository) Create(ctx context.Context, user UserRequest) (UserCreate, error) {
 	result := UserCreate{}
 	err := r.Db.QueryRow(ctx, "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, role, email", user.Name, user.Email, user.Password).Scan(&result.Id, &result.Name, &result.Role, &result.Email)
 	if err != nil {
@@ -55,7 +55,7 @@ func (r *UserRepository) Create(ctx context.Context, user UserRequest) (UserCrea
 	return result, nil
 }
 
-func (r *UserRepository) Delete(ctx context.Context, id int) error {
+func (r *Repository) Delete(ctx context.Context, id int) error {
 	tx, err := r.Db.Begin(ctx)
 	if err != nil {
 		return err
@@ -74,7 +74,7 @@ func (r *UserRepository) Delete(ctx context.Context, id int) error {
 	return nil
 }
 
-func (r *UserRepository) FindByEmail(ctx context.Context, email string) (LoginResponse, error) {
+func (r *Repository) FindByEmail(ctx context.Context, email string) (LoginResponse, error) {
 	result := LoginResponse{}
 	err := r.Db.QueryRow(ctx, "SELECT id, name, email, password FROM users WHERE email = $1", email).Scan(&result.ID, &result.Name, &result.Email, &result.Password)
 
