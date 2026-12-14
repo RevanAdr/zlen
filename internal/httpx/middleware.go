@@ -43,6 +43,14 @@ func MakeToken(userId string, secret []byte) (string, error) {
 
 func Logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+
+		if origin == "http://localhost:5173" {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			w.Header().Set("Vary", "Origin")
+		}
 		start := time.Now()
 		rw := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		next.ServeHTTP(rw, r)
@@ -53,6 +61,7 @@ func Logging(next http.Handler) http.Handler {
 			"Path", r.URL.Path,
 			"Code", rw.status,
 			"Duration", duration,
+			"Origin", origin,
 		)
 	})
 }

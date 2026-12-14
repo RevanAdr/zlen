@@ -30,6 +30,15 @@ type UserCreateResponse struct {
 	Role  string `json:"role"`
 }
 
+func (c *UserCreateResponse) toInput() UserCreate {
+	return UserCreate{
+		Id:    c.Id,
+		Name:  c.Name,
+		Email: c.Email,
+		Role:  c.Role,
+	}
+}
+
 type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
