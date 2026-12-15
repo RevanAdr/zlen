@@ -3,18 +3,16 @@ package app
 import (
 	"net/http"
 
-	"github.com/RevanAdr/zlen/internal/httpx"
-	"github.com/RevanAdr/zlen/internal/user"
+	"github.com/RevanAdr/zlen/internal/auth"
 )
 
-func New(userH *user.Handler) http.Handler {
+type Deps struct {
+	Auth *auth.Controler
+}
+
+func Routes(d *Deps) *http.ServeMux {
 	mux := http.NewServeMux()
+	mux.HandleFunc("POST /auth/register", d.Auth.Register)
 
-	userH.RegisterRoutes(mux)
-
-	var handler http.Handler = mux
-
-	handler = httpx.Logging(handler)
-
-	return handler
+	return mux
 }

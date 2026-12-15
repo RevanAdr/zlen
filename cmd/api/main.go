@@ -2,48 +2,46 @@ package main
 
 import (
 	"log"
-	"log/slog"
 	"net/http"
 	"os"
 	"time"
 
 	"github.com/RevanAdr/zlen/internal/app"
+	"github.com/RevanAdr/zlen/internal/auth"
 	"github.com/RevanAdr/zlen/internal/config"
-	"github.com/RevanAdr/zlen/internal/user"
+	"github.com/RevanAdr/zlen/internal/db/sqlc"
 	"github.com/joho/godotenv"
 )
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
+	_ = godotenv.Load(".env")
+	pool := config.NewPgxPool()
 
-	if err := godotenv.Load(".env"); err != nil {
-		panic(err)
-	}
+	defer pool.Close()
 
-	strKey := os.Getenv("JWT_KEY")
-	key := []byte(strKey)
+	key := os.Getenv("JWT_KEY")
 
-	db := config.NewConfig()
-	validator := config.NewValidator()
+	query := sqlc.New(pool)
 
-	defer db.Close()
+	tokens := auth.NewTokenManager([]byte(key))
 
-	userRepo := user.NewRepository(db)
-	userService := user.NewService(userRepo)
-	userHandler := user.NewHandler(userService, key, validator)
+	repo := auth.NewRepo(query)
+	svc := auth.NewSvc(repo, tokens)
+	controller := auth.NewController(svc)
 
-	handler := app.New(userHandler)
+	router := app.Routes(&app.Deps{
+		Auth: controller,
+	})
 
 	server := &http.Server{
-		Addr:              ":8000",
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
-		IdleTimeout:       60 * time.Second,
+		Addr:         ":8080",
+		Handler:      router,
+		IdleTimeout:  60 * time.Second,
+		WriteTimeout: 30 * time.Second,
+		ReadTimeout:  15 * time.Second,
 	}
 
-	logger.Info("listening", "addr", server.Addr)
+	log.Println("listening on port :8080")
 	log.Fatal(server.ListenAndServe())
+
 }
