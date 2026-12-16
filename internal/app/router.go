@@ -7,7 +7,7 @@ import (
 )
 
 type Deps struct {
-	Auth *auth.Controler
+	Auth *auth.Controller
 }
 
 func Routes(d *Deps) *http.ServeMux {

@@ -7,15 +7,15 @@ import (
 	"github.com/RevanAdr/zlen/internal/httpx"
 )
 
-type Controler struct {
+type Controller struct {
 	svc *Svc
 }
 
-func NewController(svc *Svc) *Controler {
-	return &Controler{svc: svc}
+func NewController(svc *Svc) *Controller {
+	return &Controller{svc: svc}
 }
 
-func (c *Controler) Register(w http.ResponseWriter, r *http.Request) {
+func (c *Controller) Register(w http.ResponseWriter, r *http.Request) {
 	var req Request
 	if err := httpx.DecodeAndValidate(r, &req); err != nil {
 		httpx.WriteJSON(w, http.StatusBadRequest, nil)

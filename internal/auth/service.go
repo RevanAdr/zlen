@@ -3,15 +3,20 @@ package auth
 import (
 	"context"
 
+	"github.com/RevanAdr/zlen/internal/db/sqlc"
 	"golang.org/x/crypto/bcrypt"
 )
 
+type userGetter interface {
+	Create(ctx context.Context, p sqlc.InsertUserParams) (sqlc.User, error)
+}
+
 type Svc struct {
-	repo  *Repo
+	repo  userGetter
 	token *TokenManager
 }
 
-func NewSvc(repo *Repo, token *TokenManager) *Svc {
+func NewSvc(repo userGetter, token *TokenManager) *Svc {
 	return &Svc{repo: repo, token: token}
 }
 

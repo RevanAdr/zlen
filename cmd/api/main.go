@@ -14,12 +14,18 @@ import (
 )
 
 func main() {
-	_ = godotenv.Load(".env")
+	if err := godotenv.Load(".env"); err != nil {
+		panic("missing .env file")
+	}
 	pool := config.NewPgxPool()
 
 	defer pool.Close()
 
 	key := os.Getenv("JWT_KEY")
+
+	if len(key) < 32 {
+		log.Fatal("your jwt key is less than 32 or missing!")
+	}
 
 	query := sqlc.New(pool)
 
