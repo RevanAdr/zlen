@@ -9,6 +9,24 @@ import (
 	"context"
 )
 
+const getByPhone = `-- name: GetByPhone :one
+SELECT id, name, phone_number, password_hash, created_at FROM users
+WHERE phone_number = $1
+`
+
+func (q *Queries) GetByPhone(ctx context.Context, phoneNumber string) (User, error) {
+	row := q.db.QueryRow(ctx, getByPhone, phoneNumber)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PhoneNumber,
+		&i.PasswordHash,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const insertUser = `-- name: InsertUser :one
 INSERT INTO users (name, phone_number, password_hash)
 VALUES ($1, $2, $3)

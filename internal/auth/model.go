@@ -12,6 +12,11 @@ type Request struct {
 	Password string `json:"password" validate:"required,min=8"`
 }
 
+type LoginRequest struct {
+	Phone    string `json:"phone" validate:"required,e164"`
+	Password string `json:"password" validate:"required"`
+}
+
 func (r *Request) toParam(pw string) *sqlc.InsertUserParams {
 	return &sqlc.InsertUserParams{
 		Name:         strings.TrimSpace(r.Name),

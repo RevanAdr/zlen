@@ -35,3 +35,25 @@ func (c *Controller) Register(w http.ResponseWriter, r *http.Request) {
 
 	httpx.WriteJSON(w, http.StatusCreated, response)
 }
+
+func (c *Controller) Login(w http.ResponseWriter, r *http.Request) {
+	var req LoginRequest
+	if err := httpx.DecodeAndValidate(r, &req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, nil)
+		return
+	}
+
+	response, err := c.svc.Login(r.Context(), req)
+
+	if err != nil {
+		switch {
+		case errors.Is(err, ErrInvalidCredentials):
+			httpx.WriteJSON(w, http.StatusUnauthorized, nil)
+		default:
+			httpx.WriteJSON(w, http.StatusInternalServerError, nil)
+		}
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, response)
+}

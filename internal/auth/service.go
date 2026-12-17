@@ -9,6 +9,7 @@ import (
 
 type userGetter interface {
 	Create(ctx context.Context, p sqlc.InsertUserParams) (sqlc.User, error)
+	GetByPhone(ctx context.Context, phone string) (sqlc.User, error)
 }
 
 type Svc struct {
@@ -39,7 +40,27 @@ func (s *Svc) Register(ctx context.Context, req Request) (Response, error) {
 		return Response{}, err
 	}
 
-	response := ToResponse(user, token)
+	return *ToResponse(user, token), err
+}
 
-	return *response, err
+func (s *Svc) Login(ctx context.Context, req LoginRequest) (Response, error) {
+	user, err := s.repo.GetByPhone(ctx, req.Phone)
+
+	if err != nil {
+		return Response{}, err
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password))
+
+	if err != nil {
+		return Response{}, ErrInvalidCredentials
+	}
+
+	token, err := s.token.Issue(user.ID.String())
+
+	if err != nil {
+		return Response{}, err
+	}
+
+	return *ToResponse(user, token), nil
 }

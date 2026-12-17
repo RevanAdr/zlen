@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/RevanAdr/zlen/internal/db/sqlc"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
@@ -30,4 +31,14 @@ func (r *Repo) Create(ctx context.Context, p sqlc.InsertUserParams) (sqlc.User, 
 	}
 
 	return user, nil
+}
+
+func (r *Repo) GetByPhone(ctx context.Context, phone string) (sqlc.User, error) {
+	user, err := r.sqlc.GetByPhone(ctx, phone)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return sqlc.User{}, ErrInvalidCredentials
+	}
+
+	return user, err
 }
