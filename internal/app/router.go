@@ -1,19 +1,24 @@
 package app
 
 import (
-	"net/http"
-
 	"github.com/RevanAdr/zlen/internal/auth"
+	"github.com/RevanAdr/zlen/internal/httpx/middleware"
+	"github.com/go-chi/chi/v5"
 )
 
 type Deps struct {
 	Auth *auth.Controller
 }
 
-func Routes(d *Deps) *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /auth/register", d.Auth.Register)
-	mux.HandleFunc("POST /auth/login", d.Auth.Login)
+func Routes(d *Deps) *chi.Mux {
+	r := chi.NewMux()
 
-	return mux
+	r.Use(middleware.Logging)
+
+	r.Route("/auth", func(r chi.Router) {
+		r.Post("/register", d.Auth.Register)
+		r.Post("/login", d.Auth.Login)
+	})
+
+	return r
 }
